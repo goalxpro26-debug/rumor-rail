@@ -1,0 +1,252 @@
+[
+  {
+    "name": "page loads, title state reported",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"0\",\"endless\":\"0\",\"wave\":\"0\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"0\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"\",\"trueopts\":\"\",\"wrongopts\":\"\",\"clues\":\"\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"\"}"
+  },
+  {
+    "name": "canvas non-blank (title screenshot, distinct colors)",
+    "ok": true,
+    "detail": "distinct=501"
+  },
+  {
+    "name": "GD SDK present (window.gdsdk object)",
+    "ok": true,
+    "detail": "{\"gdsdk\":\"object\",\"gdOptions\":\"object\",\"gameId\":\"PLACEHOLDER\",\"gdDefold\":\"object\",\"gdDefoldOnEvent\":\"function\"}"
+  },
+  {
+    "name": "GD_OPTIONS gameId is PLACEHOLDER",
+    "ok": true,
+    "detail": "gameId=PLACEHOLDER"
+  },
+  {
+    "name": "GD_DEFOLD.onEvent present",
+    "ok": true,
+    "detail": "{\"gdsdk\":\"object\",\"gdOptions\":\"object\",\"gameId\":\"PLACEHOLDER\",\"gdDefold\":\"object\",\"gdDefoldOnEvent\":\"function\"}"
+  },
+  {
+    "name": "SDK_READY in console logs",
+    "ok": true,
+    "detail": "logs=log: noMinijuegosSDK false | log: %c %c %c GameDistribution.com HTML5 SDK | Version: 1.43.63 %c %c %c background: #9854d8 background: #6c2ca7 color: #fff; background: #450f78; background: #6c2ca7 background: #9854d8 background: #ffffff | log: %c [developer-event] background: white; color:green; border-radius:3px;padding:6px;font-weight:bold {name: SDK_READY, data: Object, source: core}"
+  },
+  {
+    "name": "HOW TO PLAY opens overlay (screen stays title)",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"0\",\"endless\":\"0\",\"wave\":\"0\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"0\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"\",\"trueopts\":\"\",\"wrongopts\":\"\",\"clues\":\"\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"1\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:4,ovl:false\"}"
+  },
+  {
+    "name": "GOT IT closes how-to overlay",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"0\",\"endless\":\"0\",\"wave\":\"0\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"0\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"\",\"trueopts\":\"\",\"wrongopts\":\"\",\"clues\":\"\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:6,ovl:true\"}"
+  },
+  {
+    "name": "PLAY starts level 1",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"1\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"21133\",\"wrongopts\":\"12211\",\"clues\":\"blue:cool,red:sturdy,orange:fancy,red:cool,red:plain\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Score 400 or more\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:1,ovl:false\"}"
+  },
+  {
+    "name": "level 1 populated: 5 rumor clues, 5 true/wrong option indices",
+    "ok": true,
+    "detail": "clues=blue:cool,red:sturdy,orange:fancy,red:cool,red:plain trueopts=21133 wrongopts=12211 asks=2 worn=0 mission=Score 400 or more"
+  },
+  {
+    "name": "rival copy meter grows during play",
+    "ok": true,
+    "detail": "rival=2"
+  },
+  {
+    "name": "wear garment changes outfit (worn 0 -> 1, hat slot filled)",
+    "ok": true,
+    "detail": "worn=1 slots=10000"
+  },
+  {
+    "name": "tap worn garment again removes it (worn 1 -> 0)",
+    "ok": true,
+    "detail": "worn=0 slots=00000"
+  },
+  {
+    "name": "wrong outfit worn (3 slots, style-only decoys)",
+    "ok": true,
+    "detail": "worn=3 slots=11100"
+  },
+  {
+    "name": "DELIVER below threshold loses the client",
+    "ok": true,
+    "detail": "screen=lose score=246 rival=4 dbg=fire:lose"
+  },
+  {
+    "name": "TRY AGAIN restarts level 1 (fresh outfit, 2 asks)",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"1\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"21133\",\"wrongopts\":\"12211\",\"clues\":\"blue:cool,red:sturdy,orange:fancy,red:cool,red:plain\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Score 400 or more\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:20,ovl:true\"}"
+  },
+  {
+    "name": "a rumor clue ROTS after the rot interval (stain + wrong color)",
+    "ok": true,
+    "detail": "rotted=1 clues=blue:cool,green:sturdy!,orange:fancy,red:cool,red:plain"
+  },
+  {
+    "name": "ASK AGAIN refreshes clues (rotted 0, asks 2 -> 1) and costs rival +12",
+    "ok": true,
+    "detail": "rival 15 -> 28 asks=1 rotted=0 clues=blue:cool,red:sturdy,orange:fancy,red:cool,red:plain"
+  },
+  {
+    "name": "autoplay turns on",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"1\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"572\",\"bonus\":\"72\",\"rival\":\"28\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"21133\",\"wrongopts\":\"12211\",\"clues\":\"blue:cool,red:sturdy,orange:fancy,red:cool,red:plain\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Score 400 or more\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"1\",\"endp\":\"win\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"end_level:true,over_before:false\"}"
+  },
+  {
+    "name": "level 1 won by autoplay (perfect outfit + speed bonus)",
+    "ok": true,
+    "detail": "screen=win score=572 bonus=72 rival=28 stars=3 missionok=1"
+  },
+  {
+    "name": "level 1 score mission reported complete",
+    "ok": true,
+    "detail": "mission=Score 400 or more missionok=1"
+  },
+  {
+    "name": "level 1 won with at least 2 stars",
+    "ok": true,
+    "detail": "stars=3 score=572"
+  },
+  {
+    "name": "NEXT LEVEL starts level 2",
+    "ok": true,
+    "detail": "level=2 mission=Deliver before any clue rots"
+  },
+  {
+    "name": "MENU returns to title (from level 2)",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"2\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"11133\",\"wrongopts\":\"23221\",\"clues\":\"blue:warm,purple:cool,purple:cool,blue:plain,orange:plain\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Deliver before any clue rots\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"2\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:2,ovl:false\"}"
+  },
+  {
+    "name": "level 12 loads for the steal test",
+    "ok": true,
+    "detail": "level=12 mission=Win without asking again"
+  },
+  {
+    "name": "X latches the bot hold (hold=1)",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"1\",\"mission\":\"Win without asking again\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hold:true\"}"
+  },
+  {
+    "name": "steal path: rival meter hits 100 and steals the client",
+    "ok": true,
+    "detail": "screen=lose rival=100 score=0 dbg=fire:lose"
+  },
+  {
+    "name": "TRY AGAIN restarts level 12",
+    "ok": true,
+    "detail": "{\"screen\":\"win\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"600\",\"bonus\":\"100\",\"rival\":\"0\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"1\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"fire:win\"}"
+  },
+  {
+    "name": "MENU returns to title (after steal test)",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"600\",\"bonus\":\"100\",\"rival\":\"0\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
+  },
+  {
+    "name": "autoplay off before endless",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"600\",\"bonus\":\"100\",\"rival\":\"0\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
+  },
+  {
+    "name": "endless mode starts",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"1\",\"endless\":\"1\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"13122\",\"wrongopts\":\"31313\",\"clues\":\"yellow:sturdy,green:plain,yellow:sturdy,orange:cool,red:cool\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Score 360 or more\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:3,ovl:false\"}"
+  },
+  {
+    "name": "endless wave 1 won by autoplay",
+    "ok": true,
+    "detail": "score=599 rival=0 wave=1"
+  },
+  {
+    "name": "NEXT CLIENT starts endless wave 2",
+    "ok": true,
+    "detail": "wave=2"
+  },
+  {
+    "name": "pause key pauses in endless",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"1\",\"endless\":\"1\",\"wave\":\"2\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"13333\",\"wrongopts\":\"21211\",\"clues\":\"yellow:bright,yellow:warm,orange:sturdy,blue:warm,yellow:bright\",\"paused\":\"1\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"1\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"1\",\"dbg\":\"hit:20,ovl:true\"}"
+  },
+  {
+    "name": "pause key resumes in endless",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"1\",\"endless\":\"1\",\"wave\":\"2\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"13333\",\"wrongopts\":\"21211\",\"clues\":\"yellow:bright,yellow:warm,orange:sturdy,blue:warm,yellow:bright\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"1\",\"dbg\":\"hit:20,ovl:true\"}"
+  },
+  {
+    "name": "mute toggle flips muted state",
+    "ok": true,
+    "detail": "muted 0 -> 1"
+  },
+  {
+    "name": "endless run ends after 3 failed clients (run-over panel)",
+    "ok": true,
+    "detail": "screen=lose fails=3 waves=1"
+  },
+  {
+    "name": "back to title after endless",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"1\",\"endless\":\"1\",\"wave\":\"4\",\"score\":\"248\",\"bonus\":\"98\",\"rival\":\"1\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"3\",\"slots\":\"11100\",\"trueopts\":\"13121\",\"wrongopts\":\"31213\",\"clues\":\"green:plain,purple:bright,red:cool,blue:sturdy,red:cool\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Score 390 or more\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:21,ovl:true\"}"
+  },
+  {
+    "name": "U unlock: level 5 loads and plays",
+    "ok": true,
+    "detail": "level=5 mission=Deliver before any clue rots"
+  },
+  {
+    "name": "level 5 won by autoplay",
+    "ok": true,
+    "detail": "score=599 rival=0 missionok=1"
+  },
+  {
+    "name": "win panel LEVELS opens level select",
+    "ok": true,
+    "detail": "{\"screen\":\"levels\",\"level\":\"5\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23232\",\"wrongopts\":\"31323\",\"clues\":\"yellow:bright,blue:cool,red:cool,orange:sturdy,green:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Deliver before any clue rots\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"3\",\"waves\":\"1\",\"dbg\":\"hit:22,ovl:true\"}"
+  },
+  {
+    "name": "level select BACK returns to title",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"5\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23232\",\"wrongopts\":\"31323\",\"clues\":\"yellow:bright,blue:cool,red:cool,orange:sturdy,green:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Deliver before any clue rots\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
+  },
+  {
+    "name": "autoplay off before level 12 test",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"5\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"0\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23232\",\"wrongopts\":\"31323\",\"clues\":\"yellow:bright,blue:cool,red:cool,orange:sturdy,green:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Deliver before any clue rots\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
+  },
+  {
+    "name": "U unlock: level 12 loads and plays",
+    "ok": true,
+    "detail": "level=12 mission=Win without asking again"
+  },
+  {
+    "name": "autoplay on before level 12",
+    "ok": true,
+    "detail": "{\"screen\":\"play\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"win\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"end_level:true,over_before:false\"}"
+  },
+  {
+    "name": "level 12 won by autoplay",
+    "ok": true,
+    "detail": "score=599 rival=1 missionok=1"
+  },
+  {
+    "name": "win panel LEVELS opens level select (L12)",
+    "ok": true,
+    "detail": "{\"screen\":\"levels\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"3\",\"waves\":\"1\",\"dbg\":\"hit:21,ovl:true\"}"
+  },
+  {
+    "name": "level select BACK returns to title (L12)",
+    "ok": true,
+    "detail": "{\"screen\":\"title\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
+  },
+  {
+    "name": "mute toggle flips muted state on title",
+    "ok": true,
+    "detail": "muted 1 -> 0"
+  },
+  {
+    "name": "no page/console errors (excluding GD SDK network noise)",
+    "ok": true,
+    "detail": ""
+  }
+]

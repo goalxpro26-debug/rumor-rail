@@ -1,0 +1,117 @@
+images {
+  image: "/art/background.png"
+}
+images {
+  image: "/art/rain.png"
+}
+images {
+  image: "/art/model.png"
+}
+images {
+  image: "/art/rival.png"
+}
+images {
+  image: "/art/stain.png"
+}
+images {
+  image: "/art/tape.png"
+}
+images {
+  image: "/art/star.png"
+}
+images {
+  image: "/art/lock.png"
+}
+images {
+  image: "/art/particle.png"
+}
+images {
+  image: "/art/hat_warm.png"
+}
+images {
+  image: "/art/hat_cool.png"
+}
+images {
+  image: "/art/hat_fancy.png"
+}
+images {
+  image: "/art/hat_plain.png"
+}
+images {
+  image: "/art/hat_bright.png"
+}
+images {
+  image: "/art/hat_sturdy.png"
+}
+images {
+  image: "/art/top_warm.png"
+}
+images {
+  image: "/art/top_cool.png"
+}
+images {
+  image: "/art/top_fancy.png"
+}
+images {
+  image: "/art/top_plain.png"
+}
+images {
+  image: "/art/top_bright.png"
+}
+images {
+  image: "/art/top_sturdy.png"
+}
+images {
+  image: "/art/bottoms_warm.png"
+}
+images {
+  image: "/art/bottoms_cool.png"
+}
+images {
+  image: "/art/bottoms_fancy.png"
+}
+images {
+  image: "/art/bottoms_plain.png"
+}
+images {
+  image: "/art/bottoms_bright.png"
+}
+images {
+  image: "/art/bottoms_sturdy.png"
+}
+images {
+  image: "/art/shoes_warm.png"
+}
+images {
+  image: "/art/shoes_cool.png"
+}
+images {
+  image: "/art/shoes_fancy.png"
+}
+images {
+  image: "/art/shoes_plain.png"
+}
+images {
+  image: "/art/shoes_bright.png"
+}
+images {
+  image: "/art/shoes_sturdy.png"
+}
+images {
+  image: "/art/bag_warm.png"
+}
+images {
+  image: "/art/bag_cool.png"
+}
+images {
+  image: "/art/bag_fancy.png"
+}
+images {
+  image: "/art/bag_plain.png"
+}
+images {
+  image: "/art/bag_bright.png"
+}
+images {
+  image: "/art/bag_sturdy.png"
+}

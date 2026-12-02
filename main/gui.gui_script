@@ -1,0 +1,1141 @@
+-- Rumor Rail: view layer. Owns every screen, the rainy market, the
+-- client model, the garment rail, the rumor card, the rival meter,
+-- input (mouse + touch + keyboard), animations, and mission tracking.
+-- The controller (game#game) owns save data, level flow, ads and
+-- music. The game model lives in main/model.lua (pure logic).
+local audio = require("main.audio")
+local levels = require("main.levels")
+local model = require("main.model")
+
+local W, H = 1136, 640
+local GAME = "game#game"
+
+-- FORWARD DECLARATIONS: every local function referenced in an earlier
+-- closure must be declared here first, or real clicks do nothing.
+local end_level
+local update_hud
+local sync_play
+local show_play
+local do_wear
+local do_ask
+local do_deliver
+local refresh_clues
+
+local C = {
+  white   = vmath.vector4(1, 1, 1, 1),
+  ink     = vmath.vector4(0.12, 0.10, 0.14, 1),
+  panel   = vmath.vector4(0.96, 0.93, 0.86, 1),
+  card    = vmath.vector4(0.93, 0.91, 0.86, 1),
+  btn     = vmath.vector4(0.75, 0.25, 0.25, 1),
+  btn2    = vmath.vector4(0.95, 0.65, 0.20, 1),
+  btn_dim = vmath.vector4(0.55, 0.55, 0.55, 1),
+  dim     = vmath.vector4(0, 0, 0, 0.55),
+  danger  = vmath.vector4(0.9, 0.25, 0.25, 1),
+  stain   = vmath.vector4(0.55, 0.28, 0.15, 1),
+  gold    = vmath.vector4(1, 0.8, 0.25, 1),
+  green   = vmath.vector4(0.30, 0.75, 0.35, 1),
+  teal    = vmath.vector4(0.13, 0.63, 0.59, 1),
+  clear   = vmath.vector4(1, 1, 1, 0),
+  red     = vmath.vector4(0.92, 0.25, 0.22, 1),
+  yellow  = vmath.vector4(1.0, 0.80, 0.20, 1),
+  blue    = vmath.vector4(0.25, 0.55, 0.95, 1),
+}
+
+local function rgb3(t)
+  return vmath.vector4(t[1] / 255, t[2] / 255, t[3] / 255, 1)
+end
+
+-- ------------------------------------------------------------ node helpers --
+
+local function track(self, node, overlay)
+  if overlay then self.onodes[#self.onodes + 1] = node
+  else self.nodes[#self.nodes + 1] = node end
+  return node
+end
+
+local function new_box(self, overlay, parent, x, y, w, h, color)
+  local n = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(w, h, 0))
+  gui.set_pivot(n, gui.PIVOT_CENTER)
+  gui.set_color(n, color or C.white)
+  if parent then gui.set_parent(n, parent) else track(self, n, overlay) end
+  return n
+end
+
+local function new_img(self, overlay, parent, image, x, y, w, h)
+  local n = new_box(self, overlay, parent, x, y, w, h, C.white)
+  gui.set_texture(n, "atlas")
+  gui.play_flipbook(n, hash(image))
+  return n
+end
+
+local function new_text(self, overlay, parent, str, x, y, scale, color, wrap_w)
+  local n = gui.new_text_node(vmath.vector3(x, y, 0), str or "")
+  gui.set_font(n, "default")
+  gui.set_pivot(n, gui.PIVOT_CENTER)
+  gui.set_scale(n, vmath.vector3(scale or 1, scale or 1, 1))
+  gui.set_color(n, color or C.white)
+  if wrap_w then
+    gui.set_line_break(n, true)
+    gui.set_size(n, vmath.vector3(wrap_w, 4000, 0))
+  end
+  if parent then gui.set_parent(n, parent) else track(self, n, overlay) end
+  return n
+end
+
+local function pick(self, node, cb, overlay)
+  self.pick[#self.pick + 1] = { node = node, cb = cb, overlay = overlay }
+end
+
+local function button(self, overlay, parent, label, x, y, w, h, scale, cb, color)
+  local b = new_box(self, overlay, parent, x, y, w, h, color or C.btn)
+  local t = new_text(self, overlay, b, label, 0, 0, scale or 1.1, C.white)
+  pick(self, b, function()
+    audio.play("sfx_click")
+    gui.animate(b, gui.PROP_SCALE, vmath.vector3(0.92, 0.92, 1),
+      gui.EASING_OUT, 0.06, 0, function()
+        gui.animate(b, gui.PROP_SCALE, vmath.vector3(1, 1, 1),
+          gui.EASING_OUTBACK, 0.12)
+      end)
+    cb()
+  end, overlay)
+  return b, t
+end
+
+local function obox(self, parent, x, y, w, h, color)
+  return new_box(self, true, parent, x, y, w, h, color)
+end
+
+local function otext(self, parent, str, x, y, scale, color, wrap_w)
+  return new_text(self, true, parent, str, x, y, scale, color, wrap_w)
+end
+
+local function oimg(self, parent, image, x, y, w, h)
+  return new_img(self, true, parent, image, x, y, w, h)
+end
+
+local function clear_all(self)
+  for _, n in ipairs(self.nodes) do pcall(gui.delete_node, n) end
+  for _, n in ipairs(self.onodes) do pcall(gui.delete_node, n) end
+  self.nodes, self.onodes, self.pick = {}, {}, {}
+  self.overlay_up = false
+  self.particles = {}
+  self.popups = {}
+  self.clue_swatches = {}
+  self.clue_texts = {}
+  self.clue_stains = {}
+  self.garment_btns = {}
+  self.slot_labels = {}
+  self.worn_nodes = {}
+  self.rain_nodes = {}
+  self.rival_fill = nil
+  self.rival_text = nil
+  self.ask_label = nil
+  self.ask_btn = nil
+  self.deliver_btn = nil
+  self.worn_text = nil
+  self.model_node = nil
+  self.gen = (self.gen or 0) + 1
+end
+
+local function clear_overlay(self)
+  for _, n in ipairs(self.onodes) do pcall(gui.delete_node, n) end
+  self.onodes = {}
+  local keep = {}
+  for _, p in ipairs(self.pick) do
+    if not p.overlay then keep[#keep + 1] = p end
+  end
+  self.pick = keep
+  self.gen = (self.gen or 0) + 1
+  self.overlay_up = false
+end
+
+local function bg(self)
+  new_img(self, false, nil, "background", W / 2, H / 2, W, H)
+  -- Two scrolling rain layers over the market.
+  for i = 1, 2 do
+    local r = new_img(self, false, nil, "rain", W / 2, H / 2 + (i - 1) * H, W, H)
+    gui.set_color(r, vmath.vector4(1, 1, 1, 0.4))
+    self.rain_nodes[i] = r
+  end
+end
+
+local function panel(self, w, h)
+  obox(self, nil, 0, 0, W, H, C.dim)
+  local p = obox(self, nil, W / 2, H / 2, w, h, C.panel)
+  gui.set_scale(p, vmath.vector3(0.9, 0.9, 1))
+  gui.animate(p, gui.PROP_SCALE, vmath.vector3(1, 1, 1),
+    gui.EASING_OUTBACK, 0.25)
+  self.overlay_up = true
+  return p
+end
+
+-- ------------------------------------------------------------------ HUD --
+
+update_hud = function(self)
+  local m = self.model
+  if not m then return end
+  if self.rival_text then
+    gui.set_text(self.rival_text, "RIVAL COPY " .. math.floor(m.rival))
+    gui.set_color(self.rival_text,
+      m.rival >= 75 and C.danger or C.white)
+  end
+  if self.rival_fill then
+    local frac = math.max(0, math.min(1, m.rival / 100))
+    gui.set_size(self.rival_fill, vmath.vector3(130 * frac, 14, 0))
+    local pos = gui.get_position(self.rival_fill)
+    pos.x = 825 + 65 * frac
+    gui.set_position(self.rival_fill, pos)
+    gui.set_color(self.rival_fill,
+      m.rival >= 75 and C.danger or C.btn2)
+  end
+  if self.worn_text then
+    gui.set_text(self.worn_text,
+      "OUTFIT " .. m.worn_count .. " / 5   Need " .. m.threshold .. " to win")
+  end
+  if self.ask_label then
+    gui.set_text(self.ask_label,
+      "ASK AGAIN (" .. m.asks_left .. ")")
+  end
+  if self.ask_btn then
+    gui.set_color(self.ask_btn,
+      m.asks_left > 0 and C.btn2 or C.btn_dim)
+  end
+  if self.hud_mission and self.def and self.def.mission then
+    gui.set_text(self.hud_mission, "MISSION: " .. self.def.mission.text)
+  end
+end
+
+refresh_clues = function(self)
+  local m = self.model
+  if not m then return end
+  for i = 1, 5 do
+    local clue = m.clues[i]
+    if self.clue_swatches[i] then
+      gui.set_color(self.clue_swatches[i],
+        rgb3(levels.COLOR_RGB[clue.disp_color]))
+    end
+    if self.clue_texts[i] then
+      gui.set_text(self.clue_texts[i],
+        clue.disp_color .. " " .. clue.style .. (clue.rotted and " ?" or ""))
+      gui.set_color(self.clue_texts[i],
+        clue.rotted and C.stain or C.ink)
+    end
+    if self.clue_stains[i] then
+      gui.set_color(self.clue_stains[i],
+        clue.rotted and vmath.vector4(0.55, 0.32, 0.18, 0.85) or C.clear)
+    end
+  end
+end
+
+local function popup(self, x, y, str, color)
+  local n = new_text(self, false, nil, str, x, y, 1.1, color or C.gold)
+  gui.set_scale(n, vmath.vector3(0.6, 0.6, 1))
+  gui.animate(n, gui.PROP_SCALE, vmath.vector3(1.15, 1.15, 1),
+    gui.EASING_OUTBACK, 0.18)
+  self.popups[#self.popups + 1] = { node = n, life = 0.9 }
+end
+
+local function burst(self, x, y, color, n)
+  for i = 1, n or 6 do
+    local a = math.random() * math.pi * 2
+    local sp = 120 + math.random() * 260
+    local node = new_img(self, false, nil, "particle", x, y, 18, 18)
+    gui.set_color(node, color or C.white)
+    self.particles[#self.particles + 1] = {
+      node = node, vx = math.cos(a) * sp, vy = math.sin(a) * sp, life = 0.55,
+    }
+  end
+end
+
+local function confetti(self)
+  local cols = { C.gold, C.btn, C.green, C.btn2, C.white, C.blue }
+  for i = 1, 46 do
+    local node = new_img(self, false, nil, "particle",
+      math.random(40, W - 40), H + 20, 20, 20)
+    gui.set_color(node, cols[math.random(#cols)])
+    self.particles[#self.particles + 1] = {
+      node = node, vx = (math.random() - 0.5) * 120,
+      vy = -(140 + math.random() * 160), life = 1.6, confetti = true,
+    }
+  end
+end
+
+-- ---------------------------------------------------------------- screens --
+
+local function show_title(self, data)
+  self.screen = "title"
+  self.phase = "title"
+  self.paused = false
+  self.user_paused = false
+  clear_all(self)
+  bg(self)
+  new_text(self, false, nil, "RUMOR RAIL", 568, 580, 2.0, C.white)
+  new_text(self, false, nil,
+    "A rainy Moroccan market. The rumor tells you the look the client wants, but rumors rot in the rain, and the rival across the lane is copying you.",
+    568, 530, 0.95, C.white, 900)
+  new_img(self, false, nil, "model", 380, 380, 150, 260)
+  new_img(self, false, nil, "rival", 760, 380, 130, 220)
+  new_img(self, false, nil, "tape", 568, 300, 500, 30)
+  new_text(self, false, nil,
+    "Dress the client from the rumor before it rots. Match color and style in all five slots, then DELIVER. If the rival copies your look first, the client is stolen.",
+    568, 255, 0.9, C.white, 900)
+  local play = button(self, false, nil, "PLAY", 568, 185, 320, 80, 1.6,
+    function() msg.post(GAME, "ui_play", {}) end, C.btn)
+  gui.animate(play, gui.PROP_SCALE, vmath.vector3(1.06, 1.06, 1),
+    gui.EASING_INOUTSINE, 0.7, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+  button(self, false, nil, "LEVELS", 400, 95, 260, 64, 1.2,
+    function() msg.post(GAME, "ui_levels", {}) end, C.btn2)
+  button(self, false, nil, "ENDLESS", 736, 95, 260, 64, 1.2,
+    function() msg.post(GAME, "ui_endless", {}) end, C.btn2)
+  button(self, false, nil, "HOW TO PLAY", 568, 55, 320, 56, 1.2,
+    function() msg.post(GAME, "ui_howto", {}) end)
+  if data.endless_best and data.endless_best > 0 then
+    new_text(self, false, nil, "Endless best: " .. data.endless_best .. " clients",
+      150, 600, 0.9, C.white)
+  end
+  new_text(self, false, nil, "An original game by ORQA",
+    150, 22, 0.8, C.white)
+  self.mute_btn, self.mute_label = button(self, false, nil,
+    (self.muted and "SOUND OFF" or "SOUND ON"), 1030, 600, 150, 48, 0.85,
+    function() msg.post(GAME, "ui_mute", {}) end)
+end
+
+local function show_levels(self, data)
+  self.screen = "levels"
+  self.phase = "levels"
+  clear_all(self)
+  bg(self)
+  new_text(self, false, nil, "Pick a Client", 568, 608, 1.8, C.white)
+  local unlocked = data.unlocked or 1
+  for i = 1, #levels.LEVELS do
+    local col = (i - 1) % 4
+    local row = math.floor((i - 1) / 4)
+    local x = 218 + col * 240
+    local y = 460 - row * 150
+    local locked = i > unlocked
+    local b = new_box(self, false, nil, x, y, 190, 120,
+      locked and C.btn_dim or C.btn)
+    new_text(self, false, b, tostring(i), 0, 34, 1.6, C.white)
+    new_text(self, false, b, levels.LEVEL_NAMES[i], 0, -2, 0.75, C.white)
+    if locked then
+      new_img(self, false, b, "lock", 0, -40, 30, 40)
+    else
+      local stars = (data.stars and data.stars[i]) or 0
+      for s = 1, 3 do
+        local st = new_img(self, false, b, "star",
+          (s - 2) * 34, -40, 28, 28)
+        if s > stars then
+          gui.set_color(st, vmath.vector4(0.6, 0.6, 0.6, 0.7))
+        end
+      end
+      pick(self, b, function()
+        audio.play("sfx_click")
+        msg.post(GAME, "ui_pick_level", { level = i })
+      end)
+    end
+  end
+  button(self, false, nil, "BACK", 568, 70, 220, 64, 1.2,
+    function() msg.post(GAME, "ui_quit", {}) end)
+end
+
+-- ------------------------------------------------------------ play screen --
+
+-- Garment image size inside a rail button, per slot.
+local GARMENT_SIZE = {
+  hat = { 110, 56 }, top = { 84, 72 }, bottoms = { 84, 72 },
+  shoes = { 110, 40 }, bag = { 54, 72 },
+}
+-- Worn-garment anchors on the client model (GUI coords).
+local WORN_ANCHOR = {
+  hat = { 430, 478, 120, 70 }, top = { 430, 368, 150, 110 },
+  bottoms = { 430, 252, 130, 110 }, shoes = { 430, 162, 130, 48 },
+  bag = { 528, 320, 64, 84 },
+}
+-- Rail rows (top to bottom): hat, top, bottoms, shoes, bag.
+local RAIL_Y = { 520, 425, 330, 235, 140 }
+local RAIL_X = { 700, 850, 1000 }
+
+show_play = function(self, data)
+  self.screen = "play"
+  self.level = data.level or 1
+  self.endless = data.endless or false
+  self.wave = data.wave or 0
+  -- Rebuild the level def here (see game.script: the def is too big
+  -- to pass through msg.post). Endless waves use endless_def.
+  if self.endless then
+    self.def = levels.endless_def(self.wave)
+  else
+    self.def = levels.level_def(self.level)
+  end
+  -- Seed the rot randomness per level so the rot sequence is stable.
+  math.randomseed(self.level * 7919 + self.wave * 131 + 17)
+  self.model = model.new(self.def)
+  self.over = false
+  self.end_pending = nil
+  self.end_timer = 0
+  self.paused = false
+  self.user_paused = false -- a fresh game clears any stale pause state
+  self.banner_active = false
+  self.banner_timer = nil
+  self.banner_node = nil
+  self.bot_hold = false -- a fresh game clears any latched bot hold
+  self.keys = {}
+  self.tick75 = false
+  self.step_t = 0
+  clear_all(self)
+  bg(self)
+  -- Client model, centre-left, with the worn-garment layers.
+  self.model_node = new_img(self, false, nil, "model", 430, 310, 190, 330)
+  self.worn_nodes = {}
+  for si, slot in ipairs(levels.SLOTS) do
+    local a = WORN_ANCHOR[slot]
+    local n = new_img(self, false, nil, "hat_warm", a[1], a[2], a[3], a[4])
+    gui.set_color(n, C.clear)
+    self.worn_nodes[si] = n
+  end
+  new_text(self, false, nil, "YOUR CLIENT", 430, 505, 0.9, C.white)
+  new_img(self, false, nil, "tape", 430, 118, 320, 26)
+  -- Rumor card, left panel.
+  new_box(self, false, nil, 158, 415, 268, 330, C.card)
+  new_text(self, false, nil, "MARKET RUMOR", 158, 552, 1.1, C.ink)
+  new_text(self, false, nil, "the look the client wants",
+    158, 528, 0.7, C.ink)
+  self.clue_swatches = {}
+  self.clue_texts = {}
+  self.clue_stains = {}
+  for i = 1, 5 do
+    local y = 502 - (i - 1) * 40
+    new_text(self, false, nil, levels.SLOT_LABELS[i], 62, y, 0.8, C.ink)
+    local sw = new_box(self, false, nil, 138, y, 26, 26, C.white)
+    self.clue_swatches[i] = sw
+    local tx = new_text(self, false, nil, "", 205, y, 0.9, C.ink)
+    self.clue_texts[i] = tx
+    local st = new_img(self, false, nil, "stain", 272, y, 40, 28)
+    gui.set_color(st, C.clear)
+    self.clue_stains[i] = st
+  end
+  local ask_b, ask_t = button(self, false, nil, "ASK AGAIN (2)",
+    158, 262, 240, 56, 1.1,
+    function() do_ask(self) end, C.btn2)
+  self.ask_btn = ask_b
+  self.ask_label = ask_t
+  new_text(self, false, nil,
+    "Ask again refreshes the rumor, but the rival copies faster (+12).",
+    158, 222, 0.65, C.ink, 240)
+  -- HUD strip across the top (y 585..640).
+  new_box(self, false, nil, 568, 612, W, 56, vmath.vector4(0, 0, 0, 0.55))
+  local who = self.endless and ("Endless - Client " .. self.wave)
+    or ("Level " .. self.level .. " - " .. self.def.name)
+  new_text(self, false, nil, who, 140, 622, 1.0, C.gold)
+  self.hud_mission = new_text(self, false, nil, "", 500, 618, 0.75, C.white, 320)
+  self.rival_text = new_text(self, false, nil, "RIVAL COPY 0", 745, 622, 0.8, C.white)
+  new_box(self, false, nil, 890, 622, 130, 14, vmath.vector4(0, 0, 0, 0.6))
+  self.rival_fill = new_box(self, false, nil, 825, 622, 0, 14, C.btn2)
+  button(self, false, nil, "MENU", 1045, 622, 70, 36, 0.8,
+    function() msg.post(GAME, "ui_quit", {}) end, C.btn2)
+  button(self, false, nil, "II", 1105, 622, 44, 36, 0.9,
+    function() msg.post(GAME, "ui_pause", {}) end, C.btn2)
+  -- Garment rail, right side: 5 slot rows x 3 garments.
+  self.garment_btns = {}
+  self.slot_labels = {}
+  for si, slot in ipairs(levels.SLOTS) do
+    local y = RAIL_Y[si]
+    local lab = new_text(self, false, nil, levels.SLOT_LABELS[si],
+      600, y, 0.85, C.white)
+    self.slot_labels[si] = lab
+    self.garment_btns[si] = {}
+    for oi = 1, 3 do
+      local g = self.def.options[si][oi]
+      local x = RAIL_X[oi]
+      local b = new_box(self, false, nil, x, y, 130, 80, C.card)
+      local sz = GARMENT_SIZE[slot]
+      local img = new_img(self, false, b, slot .. "_" .. g.style,
+        0, 0, sz[1], sz[2])
+      gui.set_color(img, rgb3(levels.COLOR_RGB[g.color]))
+      self.garment_btns[si][oi] = b
+      pick(self, b, function()
+        audio.play("sfx_click")
+        gui.animate(b, gui.PROP_SCALE, vmath.vector3(0.92, 0.92, 1),
+          gui.EASING_OUT, 0.06, 0, function()
+            gui.animate(b, gui.PROP_SCALE, vmath.vector3(1, 1, 1),
+              gui.EASING_OUTBACK, 0.12)
+          end)
+        do_wear(self, si, oi)
+      end)
+    end
+  end
+  -- Deliver row, bottom right.
+  self.worn_text = new_text(self, false, nil, "OUTFIT 0 / 5", 700, 56, 1.0, C.white)
+  local db = button(self, false, nil, "DELIVER", 1000, 52, 200, 64, 1.3,
+    function() do_deliver(self) end, C.btn)
+  self.deliver_btn = db
+  new_box(self, false, nil, 568, 14, W, 28, vmath.vector4(0, 0, 0, 0.45))
+  new_text(self, false, nil,
+    "Tap a garment to dress the client - tap it again to take it off. DELIVER when the look is ready. P pause, M mute, A autoplay",
+    568, 14, 0.7, C.white, 1000)
+  refresh_clues(self)
+  update_hud(self)
+  -- Mission banner: centre-top, deleted DIRECTLY on timer expiry
+  -- even while paused (an ad can pause the game right after Play).
+  local banner_text = "MISSION: " .. self.def.mission.text
+  local bb = new_box(self, true, nil, 568, 566, 620, 30, C.panel)
+  gui.set_scale(bb, vmath.vector3(0.9, 0.9, 1))
+  gui.animate(bb, gui.PROP_SCALE, vmath.vector3(1, 1, 1),
+    gui.EASING_OUTBACK, 0.25)
+  new_text(self, true, bb, banner_text, 0, 0, 0.85, C.ink, 600)
+  self.banner_node = bb
+  self.banner_timer = 2.5
+  self.banner_active = true
+  audio.play("sfx_mission")
+end
+
+-- Sync every play node from the model (called every frame).
+sync_play = function(self)
+  local m = self.model
+  if not m then return end
+  -- Worn garments on the client model.
+  for si, slot in ipairs(levels.SLOTS) do
+    local n = self.worn_nodes[si]
+    local g = m.worn[si]
+    if n then
+      if g then
+        gui.play_flipbook(n, hash(slot .. "_" .. g.style))
+        gui.set_color(n, rgb3(levels.COLOR_RGB[g.color]))
+      else
+        gui.set_color(n, C.clear)
+      end
+    end
+    -- Rail highlight: gold button + green label when the slot is worn.
+    for oi = 1, 3 do
+      local b = self.garment_btns[si] and self.garment_btns[si][oi]
+      if b then
+        local og = self.def.options[si][oi]
+        local worn = g and g.color == og.color and g.style == og.style
+        gui.set_color(b, worn and C.gold or C.card)
+      end
+    end
+    if self.slot_labels[si] then
+      gui.set_color(self.slot_labels[si], g and C.green or C.white)
+    end
+  end
+  refresh_clues(self)
+end
+
+-- --------------------------------------------------------------- overlays --
+
+local function show_pause(self)
+  self.paused = true
+  clear_overlay(self)
+  local p = panel(self, 460, 460)
+  otext(self, p, "PAUSED", 0, 170, 2.0, C.ink)
+  button(self, true, p, "RESUME", 0, 80, 320, 72, 1.2,
+    function() msg.post(GAME, "ui_resume", {}) end)
+  button(self, true, p, "RESTART", 0, -10, 320, 72, 1.2,
+    function() msg.post(GAME, "ui_retry", {}) end, C.btn2)
+  button(self, true, p, "SOUND: " .. (self.muted and "OFF" or "ON"),
+    0, -100, 320, 72, 1.2,
+    function() msg.post(GAME, "ui_mute", {}) end, C.btn2)
+  button(self, true, p, "QUIT TO TITLE", 0, -180, 320, 64, 1.1,
+    function() msg.post(GAME, "ui_quit", {}) end)
+end
+
+local function show_win(self, data)
+  self.screen = "win"
+  self.phase = "win"
+  clear_overlay(self)
+  confetti(self)
+  audio.play("sfx_mission")
+  local p = panel(self, 520, 640)
+  if data.endless then
+    otext(self, p, "CLIENT SERVED!", 0, 220, 1.7, C.btn)
+    otext(self, p, "The client loves the look and pays in full!",
+      0, 172, 1.1, C.ink)
+  else
+    otext(self, p, "CLIENT SERVED!", 0, 220, 1.7, C.btn)
+    otext(self, p, (self.def and self.def.name or "") ..
+      " - the client loves the look!", 0, 172, 1.1, C.ink)
+  end
+  for s = 1, 3 do
+    local st = oimg(self, p, "star", (s - 2) * 90, 92, 72, 72)
+    gui.set_scale(st, vmath.vector3(0.2, 0.2, 1))
+    if s <= (data.stars or 1) then
+      gui.animate(st, gui.PROP_SCALE, vmath.vector3(1, 1, 1),
+        gui.EASING_OUTBACK, 0.35, 0.15 + s * 0.18)
+    else
+      gui.set_color(st, vmath.vector4(0.6, 0.6, 0.6, 0.7))
+      gui.animate(st, gui.PROP_SCALE, vmath.vector3(1, 1, 1),
+        gui.EASING_OUTBACK, 0.35, 0.15 + s * 0.18)
+    end
+  end
+  otext(self, p, "SCORE  " .. (data.score or 0) .. "  /  600",
+    0, 8, 1.3, C.ink)
+  otext(self, p, "Outfit  " .. ((data.score or 0) - (data.bonus or 0)) ..
+    "  +  speed bonus  " .. (data.bonus or 0),
+    0, -38, 1.0, C.ink)
+  otext(self, p, "Rival copy was at  " .. (data.rival or 0),
+    0, -70, 0.95, C.ink)
+  otext(self, p, data.mission_ok and "Mission complete!" or
+    "Mission missed - try again for the bonus", 0, -100, 0.95,
+    data.mission_ok and C.green or C.danger)
+  local y = -120
+  if data.endless then
+    otext(self, p, "Clients served  " .. (data.waves or 0),
+      0, -138, 1.0, C.ink)
+    button(self, true, p, "NEXT CLIENT", 0, -180, 340, 76, 1.3,
+      function() msg.post(GAME, "ui_next", {}) end)
+    button(self, true, p, "TITLE", 0, -268, 340, 72, 1.2,
+      function() msg.post(GAME, "ui_quit", {}) end, C.btn2)
+  else
+    if data.has_next then
+      button(self, true, p, "NEXT LEVEL", 0, y, 340, 76, 1.3,
+        function() msg.post(GAME, "ui_next", {}) end)
+      y = y - 85
+    end
+    button(self, true, p, "REPLAY", 0, y, 340, 72, 1.2,
+      function() msg.post(GAME, "ui_retry", {}) end, C.btn2)
+    button(self, true, p, "LEVELS", 0, y - 85, 340, 72, 1.2,
+      function() msg.post(GAME, "ui_levels", {}) end, C.btn2)
+  end
+end
+
+local function show_lose(self, data)
+  self.screen = "lose"
+  self.phase = "lose"
+  clear_overlay(self)
+  local p = panel(self, 520, 460)
+  if data.endless and data.run_over then
+    otext(self, p, "RUN OVER", 0, 170, 1.7, C.danger)
+    otext(self, p, "Three clients lost - the market turns away!",
+      0, 115, 1.1, C.ink, 460)
+    otext(self, p, "Clients served  " .. (data.waves or 0),
+      0, 55, 1.3, C.ink)
+    otext(self, p, "Total score  " .. (data.total_score or 0),
+      0, 5, 1.3, C.ink)
+    otext(self, p, "Best  " .. (data.best or 0) .. " clients", 0, -45, 1.1, C.ink)
+    button(self, true, p, "NEW RUN", 0, -70, 340, 76, 1.3,
+      function() msg.post(GAME, "ui_endless", {}) end)
+    button(self, true, p, "TITLE", 0, -160, 340, 72, 1.2,
+      function() msg.post(GAME, "ui_quit", {}) end, C.btn2)
+    return
+  end
+  if data.endless then
+    otext(self, p, "CLIENT LOST", 0, 170, 1.5, C.danger)
+    otext(self, p, data.reason or "The client walked away!",
+      0, 115, 1.1, C.ink, 460)
+    otext(self, p, "Clients lost  " .. (data.fails or 0) .. " / 3", 0, 55, 1.3, C.ink)
+    otext(self, p, "SCORE  " .. (data.score or 0) ..
+      "   RIVAL  " .. (data.rival or 0), 0, 5, 1.3, C.ink)
+    button(self, true, p, "NEXT CLIENT", 0, -70, 340, 76, 1.3,
+      function() msg.post(GAME, "ui_retry", {}) end)
+    button(self, true, p, "TITLE", 0, -160, 340, 72, 1.2,
+      function() msg.post(GAME, "ui_quit", {}) end, C.btn2)
+    return
+  end
+  otext(self, p, "CLIENT LOST", 0, 170, 1.5, C.danger)
+  otext(self, p, data.reason or "The client walked away!",
+    0, 115, 1.1, C.ink, 460)
+  otext(self, p, "SCORE  " .. (data.score or 0) ..
+    "   RIVAL  " .. (data.rival or 0), 0, 55, 1.3, C.ink)
+  otext(self, p, "Worn  " .. (data.worn or 0) .. " / 5 garments",
+    0, 5, 1.3, C.ink)
+  button(self, true, p, "TRY AGAIN", 0, -70, 340, 76, 1.3,
+    function() msg.post(GAME, "ui_retry", {}) end)
+  button(self, true, p, "LEVELS", 0, -160, 340, 72, 1.2,
+    function() msg.post(GAME, "ui_levels", {}) end, C.btn2)
+end
+
+local function show_howto(self)
+  clear_overlay(self)
+  local p = panel(self, 700, 560)
+  otext(self, p, "HOW TO PLAY", 0, 245, 1.8, C.ink)
+  otext(self, p,
+    "It is raining in a Moroccan market. You are a tailor at your " ..
+    "stall, and across the lane a rival tailor is copying your work.\n\n" ..
+    "The MARKET RUMOR tells you the look the client wants: one color " ..
+    "and one style for each of the five slots (hat, top, bottoms, " ..
+    "shoes, bag). Tap a garment on the rail to dress the client, " ..
+    "tap it again to take it off, then press DELIVER.\n\n" ..
+    "Each slot scores 50 for the right color and 50 for the right " ..
+    "style. A fast delivery adds a speed bonus of up to 100. Score " ..
+    "at least the level target to win the client.\n\n" ..
+    "The rumor ROTS in the rain: every few seconds one clue flips " ..
+    "to a wrong color and gains a rain stain. The true look never " ..
+    "changes, so a stained clue is a lie. ASK AGAIN refreshes the " ..
+    "whole rumor, but the rival copies faster (+12) and asks are " ..
+    "limited.\n\n" ..
+    "The rival's copy meter rises the whole time. At 100 the rival " ..
+    "finishes the copy and steals the client. In endless mode, 3 " ..
+    "lost clients end the run.\n\n" ..
+    "Styles are shapes: warm is straw and linen, cool is denim, " ..
+    "fancy is embroidered, plain is unadorned, bright is patterned, " ..
+    "sturdy is heavy workwear. Colors are the garment tints.\n\n" ..
+    "Keys: Enter or Space to deliver, P pause, M mute, A autoplay bot.",
+    0, -10, 1.0, C.ink, 620)
+  button(self, true, p, "GOT IT", 0, -245, 300, 64, 1.2,
+    function() clear_overlay(self) end)
+end
+
+-- ------------------------------------------------------------ game actions --
+
+end_level = function(self, won, reason)
+  self.dbg = "end_level:" .. tostring(won) .. ",over_before:" .. tostring(self.over)
+  if self.over then return end
+  self.over = true
+  self.end_pending = won and "win" or "lose"
+  self.end_reason = reason
+  self.end_timer = 1.1
+  if won then
+    confetti(self)
+    audio.play("sfx_mission")
+  end
+end
+
+-- Handle model events (sounds + popups). Called after every model
+-- update and after every direct model action.
+local function drain_events(self)
+  local m = self.model
+  if not m then return end
+  for _, ev in ipairs(m.events) do
+    if ev == "pick" then
+      audio.play("sfx_pick")
+      burst(self, 430, 310, C.gold, 6)
+    elseif ev == "remove" then
+      audio.play("sfx_remove")
+    elseif ev == "rot" then
+      audio.play("sfx_rot")
+      popup(self, 158, 580, "The rumor rotted!", C.stain)
+    elseif ev == "ask" then
+      audio.play("sfx_ask")
+      popup(self, 158, 580, "Rumor refreshed!", C.green)
+    elseif ev == "deliver" then
+      audio.play("sfx_deliver")
+      popup(self, 430, 520, "DELIVERED!", C.gold)
+    elseif ev == "steal" then
+      audio.play("sfx_steal")
+      popup(self, 760, 520, "STOLEN!", C.danger)
+    elseif ev == "noask" then
+      -- No asks left: no feedback beyond the dimmed button.
+    end
+  end
+  m.events = {}
+end
+
+do_wear = function(self, slot_i, opt_i)
+  self.dbg = "wear:entry,scr:" .. self.screen .. ",slot:" .. tostring(slot_i)
+    .. ",opt:" .. tostring(opt_i)
+  if self.screen ~= "play" or self.paused or self.over then return end
+  local m = self.model
+  if not m then return end
+  model.wear(m, slot_i, opt_i)
+  drain_events(self)
+  sync_play(self)
+  update_hud(self)
+  self.dbg = "wear:slot" .. tostring(slot_i) .. ",worn:" .. tostring(m.worn_count)
+end
+
+do_ask = function(self)
+  self.dbg = "ask:entry,scr:" .. self.screen
+  if self.screen ~= "play" or self.paused or self.over then return end
+  local m = self.model
+  if not m then return end
+  model.ask_again(m)
+  drain_events(self)
+  sync_play(self)
+  update_hud(self)
+  self.dbg = "ask:left" .. tostring(m.asks_left) .. ",rival:" .. tostring(math.floor(m.rival))
+end
+
+do_deliver = function(self)
+  self.dbg = "deliver:entry,scr:" .. self.screen .. ",pau:" .. tostring(self.paused)
+    .. ",over:" .. tostring(self.over)
+  if self.screen ~= "play" or self.paused or self.over then return end
+  local m = self.model
+  if not m then return end
+  model.deliver(m)
+  drain_events(self)
+  sync_play(self)
+  update_hud(self)
+  self.dbg = "deliver:score" .. tostring(m.score) .. ",won:" .. tostring(m.won)
+end
+
+-- Autoplay bot (hidden verification aid): one bot step per tick.
+local function do_autoplay(self)
+  local m = self.model
+  if not m or self.over or self.paused then return end
+  if self.screen ~= "play" then return end
+  model.bot_act(m)
+  drain_events(self)
+  sync_play(self)
+  update_hud(self)
+end
+
+-- ------------------------------------------------------------------ input --
+
+-- Key-repeat guard: a held key makes the browser fire repeated
+-- keydown events, and at low headless FPS several repeats can land in
+-- one engine frame and double-fire toggles. Ignore a repeat of the
+-- same action within 0.12s: self.now only advances once per frame,
+-- so same-frame repeats share the timestamp and are swallowed, while
+-- a real press on a later frame always passes. Only call with
+-- action.pressed true.
+local function debounced(self, action_id)
+  self._last_key = self._last_key or {}
+  local now = self.now or 0
+  local last = self._last_key[action_id]
+  if last and now - last < 0.12 then return true end
+  self._last_key[action_id] = now
+  return false
+end
+
+function on_input(self, action_id, action)
+  if action_id == hash("touch") then
+    if action.pressed then
+      self.last_touch_x = action.x
+      self.last_touch_y = action.y
+      self.dbg = "touch:" .. tostring(action.x) .. "," .. tostring(action.y)
+        .. ",ovl:" .. tostring(self.overlay_up) .. ",n:" .. #self.pick
+      -- While a panel is up, only overlay picks count (panel-flag gate
+      -- only - never gate on screen ~= "play", or the title buttons die).
+      local only_overlay = self.overlay_up
+      for i, p in ipairs(self.pick) do
+        if (not only_overlay or p.overlay) and
+            gui.pick_node(p.node, action.x, action.y) then
+          self.dbg = "hit:" .. i .. ",ovl:" .. tostring(p.overlay)
+          p.cb()
+          return
+        end
+      end
+      self.dbg = "miss"
+    end
+  elseif action_id == hash("pause_key") then
+    if action.pressed and not debounced(self, action_id) then
+      if self.user_paused then
+        msg.post(GAME, "ui_resume", {})
+      elseif self.screen == "play" then
+        msg.post(GAME, "ui_pause", {})
+      end
+    end
+  elseif action_id == hash("submit_key") then
+    if action.pressed and not debounced(self, action_id) then
+      self.dbg = "submit:" .. self.screen
+      if self.screen == "title" then msg.post(GAME, "ui_play", {})
+      elseif self.screen == "win" then msg.post(GAME, "ui_next", {})
+      elseif self.screen == "lose" then msg.post(GAME, "ui_retry", {})
+      elseif self.screen == "play" then do_deliver(self) end
+    end
+  elseif action_id == hash("action_key") then
+    if action.pressed and not debounced(self, action_id) then
+      if self.screen == "play" then do_deliver(self) end
+    end
+  elseif action_id == hash("auto_key") then
+    if action.pressed and not debounced(self, action_id) then
+      self.autoplay = not self.autoplay
+      print("autoplay", self.autoplay)
+    end
+  elseif action_id == hash("hold_key") then
+    -- Hidden QA aid (like A/U): latch the autoplay bot's picks OFF
+    -- while keeping the fast-forward running, so a steal path can be
+    -- driven deterministically: the rival meter runs to 100 while the
+    -- bot waits. The latch must be engaged BEFORE the bot is turned
+    -- on (held keys are unreliable through the headless CDP boundary).
+    if action.pressed and not debounced(self, action_id) then
+      self.bot_hold = not self.bot_hold
+      self.dbg = "hold:" .. tostring(self.bot_hold)
+      print("bot_hold", self.bot_hold)
+    end
+  elseif action_id == hash("unlock_key") then
+    if action.pressed and not debounced(self, action_id)
+        and self.screen == "title" then
+      msg.post(GAME, "ui_unlock_all", {})
+    end
+  elseif action_id == hash("mute_key") then
+    if action.pressed and not debounced(self, action_id) then
+      msg.post(GAME, "ui_mute", {})
+    end
+  end
+end
+
+-- ----------------------------------------------------------------- update --
+
+local function report_state(self)
+  if html5 then
+    local m = self.model
+    local mission_txt = ""
+    if self.def and self.def.mission and self.def.mission.text then
+      mission_txt = string.gsub(self.def.mission.text, "|", " ")
+    end
+    local clues_txt = ""
+    if m then
+      local parts = {}
+      for i = 1, 5 do
+        local c = m.clues[i]
+        parts[i] = c.disp_color .. ":" .. c.style .. (c.rotted and "!" or "")
+      end
+      clues_txt = table.concat(parts, ",")
+    end
+    local slots_txt = ""
+    local trueopts_txt = ""
+    local wrongopts_txt = ""
+    if m then
+      local bits = {}
+      local trues = {}
+      local wrongs = {}
+      for i = 1, 5 do
+        bits[i] = m.worn[i] and "1" or "0"
+        trues[i] = tostring(model.true_option(m, i))
+        wrongs[i] = tostring(model.wrong_option(m, i))
+      end
+      slots_txt = table.concat(bits, "")
+      trueopts_txt = table.concat(trues, "")
+      wrongopts_txt = table.concat(wrongs, "")
+    end
+    pcall(html5.run, "document.title='RUMORRAIL|screen=" .. self.screen ..
+      "|level=" .. (self.level or 0) ..
+      "|endless=" .. (self.endless and 1 or 0) ..
+      "|wave=" .. (self.wave or 0) ..
+      "|score=" .. (m and m.score or 0) ..
+      "|bonus=" .. (m and m.bonus or 0) ..
+      "|rival=" .. (m and math.floor(m.rival) or 0) ..
+      "|asks=" .. (m and m.asks_left or 0) ..
+      "|rotted=" .. (m and m.rotted_count or 0) ..
+      "|worn=" .. (m and m.worn_count or 0) ..
+      "|slots=" .. slots_txt ..
+      "|trueopts=" .. trueopts_txt ..
+      "|wrongopts=" .. wrongopts_txt ..
+      "|clues=" .. clues_txt ..
+      "|paused=" .. (self.paused and 1 or 0) ..
+      "|muted=" .. (self.muted and 1 or 0) ..
+      "|auto=" .. (self.autoplay and 1 or 0) ..
+      "|hold=" .. (self.bot_hold and 1 or 0) ..
+      "|mission=" .. mission_txt ..
+      "|missionok=" .. (m and m.mission_ok and 1 or 0) ..
+      "|stars=" .. (m and (m.stars or 0) or 0) ..
+      "|over=" .. (self.over and 1 or 0) ..
+      "|ovl=" .. (self.overlay_up and 1 or 0) ..
+      "|unlocked=" .. (self.unlocked or 1) ..
+      "|endp=" .. (self.end_pending or "-") ..
+      "|fails=" .. (self.fails or 0) ..
+      "|waves=" .. (self.waves or 0) ..
+      "|dbg=" .. (self.dbg or "") .. "'")
+  end
+end
+
+function update(self, dt)
+  self.now = (self.now or 0) + dt
+  -- Report the state every frame: the harness polls the window title.
+  report_state(self)
+  -- Mission banner: delete the node DIRECTLY on timer expiry, even when
+  -- paused (an ad can pause the game right after Play). Under autoplay
+  -- the simulation fast-forwards (see below), so the banner timer runs
+  -- on fast-forward time too.
+  local fdt = dt
+  if self.autoplay and self.screen == "play" and not self.over then
+    fdt = 1.0
+  end
+  if self.banner_active and self.banner_timer then
+    self.banner_timer = self.banner_timer - fdt
+    if self.banner_timer <= 0 then
+      self.banner_active = false
+      self.banner_timer = nil
+      if self.banner_node then
+        pcall(gui.delete_node, self.banner_node)
+        self.banner_node = nil
+      end
+    end
+  end
+  -- Rain scrolls down, wrapping (animated on fast-forward time under
+  -- autoplay so it stays smooth).
+  for i, r in ipairs(self.rain_nodes or {}) do
+    local pos = gui.get_position(r)
+    pos.y = pos.y - 60 * fdt
+    if pos.y < -H / 2 then pos.y = pos.y + 2 * H end
+    gui.set_position(r, pos)
+  end
+  if self.paused then return end
+  -- particles (animated on fast-forward time under autoplay)
+  for i = #self.particles, 1, -1 do
+    local p = self.particles[i]
+    p.life = p.life - fdt
+    if p.life <= 0 then
+      pcall(gui.delete_node, p.node)
+      table.remove(self.particles, i)
+    else
+      local pos = gui.get_position(p.node)
+      if p.confetti then
+        p.vy = p.vy - 60 * fdt
+        pos.x = pos.x + p.vx * fdt + math.sin(p.life * 9) * 30 * fdt
+      else
+        p.vy = p.vy - 900 * fdt
+        pos.x = pos.x + p.vx * fdt
+      end
+      pos.y = pos.y + p.vy * fdt
+      gui.set_position(p.node, pos)
+      local c = gui.get_color(p.node)
+      c.w = math.max(0, math.min(1, p.life / 0.5))
+      gui.set_color(p.node, c)
+    end
+  end
+  -- score popups
+  for i = #self.popups, 1, -1 do
+    local p = self.popups[i]
+    p.life = p.life - fdt
+    if p.life <= 0 then
+      pcall(gui.delete_node, p.node)
+      table.remove(self.popups, i)
+    else
+      local pos = gui.get_position(p.node)
+      pos.y = pos.y + 42 * fdt
+      gui.set_position(p.node, pos)
+      local c = gui.get_color(p.node)
+      c.w = math.max(0, p.life / 0.9)
+      gui.set_color(p.node, c)
+    end
+  end
+  if self.screen ~= "play" then return end
+  local m = self.model
+  if not m then return end
+  -- Rival warning tick at 75.
+  if m.rival >= 75 and not self.tick75 then
+    self.tick75 = true
+    audio.play("sfx_tick")
+  end
+  -- Autoplay fast-forward (QA aid): headless SwiftShader runs the
+  -- engine at ~1 FPS with a real frame delta of ~1s, so a fixed
+  -- 1/30s substep is used here: 30 substeps per frame advance exactly
+  -- 1 game-second per frame, and the bot dresses the client and
+  -- delivers inside the first frame. Game-time budgets (rot
+  -- interval, rival rate) are unchanged: the bot still has to win
+  -- inside the same race a player faces. Human play is never
+  -- fast-forwarded (real dt).
+  if self.autoplay and not self.over then
+    for _ = 1, 30 do
+      if m.over then break end
+      -- A latched X hold suppresses the bot's picks (the steal-path
+      -- test uses the latch) while the model still fast-forwards.
+      if not self.bot_hold then
+        model.bot_act(m)
+      end
+      model.update(m, 1 / 30)
+      drain_events(self)
+    end
+  else
+    model.update(m, dt)
+    drain_events(self)
+  end
+  sync_play(self)
+  update_hud(self)
+  -- Win/lose delay, then hand over to the controller.
+  if m.over and not self.end_pending then
+    end_level(self, m.won, m.reason)
+  end
+  if self.end_pending then
+    self.end_timer = self.end_timer - fdt
+    if self.end_timer <= 0 then
+      local pending = self.end_pending
+      local reason = self.end_reason
+      self.dbg = "fire:" .. tostring(pending)
+      self.end_pending = nil
+      self.end_reason = nil
+      if pending == "win" then
+        msg.post(GAME, "ui_level_won",
+          { score = m.score or 0, stars = m.stars or 1,
+            mission_ok = m.mission_ok or false,
+            rival = math.floor(m.rival or 0),
+            bonus = m.bonus or 0, worn = m.worn_count or 0 })
+      else
+        local stolen = m.reason ~= nil
+          and string.find(m.reason, "stole") ~= nil
+        msg.post(GAME, "ui_level_lost",
+          { score = m.score or 0, reason = reason,
+            rival = math.floor(m.rival or 0),
+            bonus = m.bonus or 0, worn = m.worn_count or 0,
+            stolen = stolen or false })
+      end
+    end
+  end
+end
+
+-- --------------------------------------------------------------- messages --
+
+function on_message(self, message_id, message, sender)
+  if message_id == hash("show_title") then
+    self.muted = message.muted or false
+    self.unlocked = message.unlocked or 1
+    self.endless_best = message.endless_best or 0
+    self.fails = 0
+    self.waves = 0
+    show_title(self, message)
+  elseif message_id == hash("show_levels") then
+    self.muted = message.muted or false
+    show_levels(self, message)
+  elseif message_id == hash("show_play") then
+    self.muted = message.muted or false
+    show_play(self, message)
+  elseif message_id == hash("show_win") then
+    self.fails = message.fails or 0
+    self.waves = message.waves or 0
+    show_win(self, message)
+  elseif message_id == hash("show_lose") then
+    self.fails = message.fails or 0
+    self.waves = message.waves or 0
+    show_lose(self, message)
+  elseif message_id == hash("show_howto") then
+    show_howto(self)
+  elseif message_id == hash("show_pause") then
+    self.user_paused = true
+    self.banner_active = false
+    show_pause(self)
+  elseif message_id == hash("hide_pause") then
+    self.user_paused = false
+    self.paused = false
+    clear_overlay(self)
+  elseif message_id == hash("ad_pause") then
+    self.paused = true
+  elseif message_id == hash("ad_resume") then
+    self.paused = self.user_paused or false
+  elseif message_id == hash("set_mute") then
+    self.muted = message.muted
+    if self.mute_label then
+      gui.set_text(self.mute_label,
+        self.muted and "SOUND OFF" or "SOUND ON")
+    end
+  end
+end
+
+-- -------------------------------------------------------------------- init --
+
+function init(self)
+  msg.post(".", "acquire_input_focus")
+  self.nodes = {}
+  self.onodes = {}
+  self.pick = {}
+  self.particles = {}
+  self.popups = {}
+  self.clue_swatches = {}
+  self.clue_texts = {}
+  self.clue_stains = {}
+  self.garment_btns = {}
+  self.slot_labels = {}
+  self.worn_nodes = {}
+  self.rain_nodes = {}
+  self.screen = "title"
+  self.phase = "title"
+  self.muted = false
+  self.autoplay = false
+  self.bot_hold = false
+  self.paused = false
+  self.user_paused = false
+  self.over = false
+  self.report_t = 0
+  self.now = 0
+  self.banner_active = false
+  self.banner_timer = nil
+  self.banner_node = nil
+  self.keys = {}
+  self.tick75 = false
+  self.model_node = nil
+  self.overlay_up = false
+  self.fails = 0
+  self.waves = 0
+  self.dbg = ""
+end
