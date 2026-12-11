@@ -82,7 +82,7 @@
   {
     "name": "DELIVER below threshold loses the client",
     "ok": true,
-    "detail": "screen=lose score=243 rival=6 dbg=fire:lose"
+    "detail": "screen=lose score=243 rival=7 dbg=fire:lose"
   },
   {
     "name": "TRY AGAIN restarts level 1 (fresh outfit, 2 asks)",
@@ -97,17 +97,17 @@
   {
     "name": "ASK AGAIN refreshes clues (rotted 0, asks 2 -> 1) and costs rival +12",
     "ok": true,
-    "detail": "rival 20 -> 33 asks=1 rotted=0 clues=blue:cool,red:sturdy,orange:fancy,red:cool,red:plain"
+    "detail": "rival 24 -> 37 asks=1 rotted=0 clues=blue:cool,red:sturdy,orange:fancy,red:cool,red:plain"
   },
   {
     "name": "autoplay turns on",
     "ok": true,
-    "detail": "{\"screen\":\"win\",\"level\":\"1\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"566\",\"bonus\":\"66\",\"rival\":\"33\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"21133\",\"wrongopts\":\"12211\",\"clues\":\"blue:cool,red:sturdy,orange:fancy,red:cool,red:plain\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Score 400 or more\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"1\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"fire:win\"}"
+    "detail": "{\"screen\":\"win\",\"level\":\"1\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"562\",\"bonus\":\"62\",\"rival\":\"37\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"21133\",\"wrongopts\":\"12211\",\"clues\":\"blue:cool,red:sturdy,orange:fancy,red:cool,red:plain\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Score 400 or more\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"1\",\"unlocked\":\"1\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"fire:win\"}"
   },
   {
     "name": "level 1 won by autoplay (perfect outfit + speed bonus)",
     "ok": true,
-    "detail": "screen=win score=566 bonus=66 rival=33 stars=3 missionok=1"
+    "detail": "screen=win score=562 bonus=62 rival=37 stars=3 missionok=1"
   },
   {
     "name": "level 1 score mission reported complete",
@@ -117,7 +117,7 @@
   {
     "name": "level 1 won with at least 2 stars",
     "ok": true,
-    "detail": "stars=3 score=566"
+    "detail": "stars=3 score=562"
   },
   {
     "name": "NEXT LEVEL starts level 2",
@@ -147,7 +147,7 @@
   {
     "name": "X latches the bot hold (hold=1)",
     "ok": true,
-    "detail": "{\"screen\":\"play\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"1\",\"mission\":\"Win without asking again\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hold:true\"}"
+    "detail": "{\"screen\":\"play\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"1\",\"score\":\"0\",\"bonus\":\"0\",\"rival\":\"0\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"0\",\"slots\":\"00000\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"0\",\"auto\":\"0\",\"hold\":\"1\",\"mission\":\"Win without asking again\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"0\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hold:true\"}"
   },
   {
     "name": "steal path: rival meter hits 100 and steals the client",
@@ -177,7 +177,7 @@
   {
     "name": "endless wave 1 won by autoplay",
     "ok": true,
-    "detail": "score=599 rival=1 wave=1"
+    "detail": "score=599 rival=0 wave=1"
   },
   {
     "name": "NEXT CLIENT starts endless wave 2",
@@ -212,7 +212,7 @@
   {
     "name": "back to title after endless",
     "ok": true,
-    "detail": "{\"screen\":\"title\",\"level\":\"1\",\"endless\":\"1\",\"wave\":\"4\",\"score\":\"246\",\"bonus\":\"96\",\"rival\":\"4\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"3\",\"slots\":\"11100\",\"trueopts\":\"13121\",\"wrongopts\":\"31213\",\"clues\":\"green:plain,purple:bright,red:cool,blue:sturdy,red:cool\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Score 390 or more\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:21,ovl:true\"}"
+    "detail": "{\"screen\":\"title\",\"level\":\"1\",\"endless\":\"1\",\"wave\":\"4\",\"score\":\"248\",\"bonus\":\"98\",\"rival\":\"2\",\"asks\":\"2\",\"rotted\":\"0\",\"worn\":\"3\",\"slots\":\"11100\",\"trueopts\":\"13121\",\"wrongopts\":\"31213\",\"clues\":\"green:plain,purple:bright,red:cool,blue:sturdy,red:cool\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"0\",\"hold\":\"0\",\"mission\":\"Score 390 or more\",\"missionok\":\"0\",\"stars\":\"0\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:21,ovl:true\"}"
   },
   {
     "name": "U unlock: level 5 loads and plays",
@@ -247,22 +247,22 @@
   {
     "name": "autoplay on before level 12",
     "ok": true,
-    "detail": "{\"screen\":\"play\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"598\",\"bonus\":\"98\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"win\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"end_level:true,over_before:false\"}"
+    "detail": "{\"screen\":\"play\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"win\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"end_level:true,over_before:false\"}"
   },
   {
     "name": "level 12 won by autoplay",
     "ok": true,
-    "detail": "score=598 rival=1 missionok=1"
+    "detail": "score=599 rival=1 missionok=1"
   },
   {
     "name": "win panel LEVELS opens level select (L12)",
     "ok": true,
-    "detail": "{\"screen\":\"levels\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"598\",\"bonus\":\"98\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"3\",\"waves\":\"1\",\"dbg\":\"hit:21,ovl:true\"}"
+    "detail": "{\"screen\":\"levels\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"3\",\"waves\":\"1\",\"dbg\":\"hit:21,ovl:true\"}"
   },
   {
     "name": "level select BACK returns to title (L12)",
     "ok": true,
-    "detail": "{\"screen\":\"title\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"598\",\"bonus\":\"98\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
+    "detail": "{\"screen\":\"title\",\"level\":\"12\",\"endless\":\"0\",\"wave\":\"4\",\"score\":\"599\",\"bonus\":\"99\",\"rival\":\"1\",\"asks\":\"1\",\"rotted\":\"0\",\"worn\":\"5\",\"slots\":\"11111\",\"trueopts\":\"23331\",\"wrongopts\":\"31112\",\"clues\":\"yellow:warm,purple:fancy,orange:warm,green:warm,purple:sturdy\",\"paused\":\"0\",\"muted\":\"1\",\"auto\":\"1\",\"hold\":\"0\",\"mission\":\"Win without asking again\",\"missionok\":\"1\",\"stars\":\"3\",\"over\":\"1\",\"ovl\":\"0\",\"unlocked\":\"12\",\"endp\":\"-\",\"fails\":\"0\",\"waves\":\"0\",\"dbg\":\"hit:13,ovl:false\"}"
   },
   {
     "name": "mute toggle flips muted state on title",

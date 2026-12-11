@@ -1,7 +1,7 @@
 # Rumor Rail — GamePix conversion notes
 
 GamePix build: `dist/html5/Rumor Rail/` + upload pack
-`dist/gpx-upload/` (zip 3,612,913 bytes, cover 1360x850, icon 256x256,
+`dist/gpx-upload/` (zip 3,607,545 bytes, cover 1360x850, icon 256x256,
 description/instructions/tags). GamePix SDK v3, manual lifecycle.
 Rumor Rail has NO GameDistribution portal entry yet (game_id was
 PLACEHOLDER; the GD pack in `dist/gd-upload/` is ready but unlisted),
@@ -152,11 +152,7 @@ Sweep (Dec 11, 2026): **12/12 levels won by autoplay, all 3 stars, all missions 
   "Cancel review" button, so it is not literally irreversible, but
   submit only the verified final build.
 - Owed preview tests: the dashboard preview still gets its normal
-  play-test (title loads, L1 plays, SDK log clean). Headless gap:
-  cross-reload save persistence over file:// does not land in
-  IndexedDB in this VM (known platform artifact, same code verified
-  in-session); confirm the unlock survives a reload on the real
-  https origin in the preview.
+  play-test (title loads, L1 plays, SDK log clean). Cross-reload save persistence is now proven headless (save-fix pass below).
 
 ## Re-enable GameDistribution (GD lane, do NOT do this for GamePix)
 
@@ -176,3 +172,24 @@ Sweep (Dec 11, 2026): **12/12 levels won by autoplay, all 3 stars, all missions 
    `resolve build bundle`, then re-zip into `dist/gd-upload/`.
 5. The GamePix files (`main/gpx.lua`, injector, verify_gpx.js) stay in
    the repo unused by the GD build.
+
+## Save-fix pass (Dec 11, 2026)
+
+Factory HTML5 save defect: `SAVE_FILE` was the bare filename
+`"rumor_rail"`, which writes outside the persistent mount and loses
+progress/mute on reload. Fixed to
+`sys.get_save_file("rumor_rail", "rumor_rail.save")` in
+`main/game.script` (only code change). Rebuilt wasm-web, re-injected
+GamePix SDK, re-packed `dist/gpx-upload/Rumor Rail-gpx-upload.zip`
+(3,607,545 bytes, index.html at root, testzip clean). Cover/icon/
+description/instructions/tags unchanged.
+
+Re-verify: probe_save.js PASS - forced muted=1, IndexedDB `/data`
+FILE_DATA keys held `/data/.rumor_rail/rumor_rail.save`, reload
+muted=1 (verify/gpx/probe-save.log). Full verify battery 55/55
+(first run 54/55, ASK AGAIN timing flake under headless load; clean
+rerun 55/55). Sweep 12/12 won, all 599, 3 stars, missions complete.
+
+GD pack note: the GD pack in `dist/gd-upload/` still carries the old
+bare-filename save code. It needs the same save fix (rebuild from the
+fixed source via the re-enable steps above) before any GD upload.

@@ -9,7 +9,11 @@ local levels = require("main.levels")
 local gpx = require("main.gpx")
 
 local GUI = "gui#gui"
-local SAVE_FILE = "rumor_rail"
+-- sys.get_save_file puts the save inside the persistent data root
+-- (/data/.rumor_rail on HTML5, backed by IndexedDB). A bare filename writes
+-- to the in-memory FS root and is lost on page reload (factory save defect
+-- found Dec 11, 2026; fixed here in the save-fix pass).
+local SAVE_FILE = sys.get_save_file("rumor_rail", "rumor_rail.save")
 local SOUNDS = {
   "sfx_click", "sfx_pick", "sfx_remove", "sfx_rot", "sfx_ask",
   "sfx_deliver", "sfx_win", "sfx_lose", "sfx_mission", "sfx_tick",
